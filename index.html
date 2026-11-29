@@ -264,6 +264,10 @@ dialog.sheet::backdrop { background: rgba(20,12,8,.42); animation: fadebg .2s; }
 .subnav button[aria-current="page"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(42,73,57,.12); }
 .tab.rail { display: none; }
 @media (max-width: 999px) {
+  /* Switch stays reachable: hides while scrolling down, comes back as soon as you scroll up. */
+  .subnav { position: sticky; top: calc(var(--appbar-h, 60px) + 6px); z-index: 15; transition: transform .25s ease, opacity .2s ease, box-shadow .2s; }
+  body.nav-float .subnav { box-shadow: 0 6px 20px rgba(19,36,27,.14); }
+  body.nav-hide .subnav { transform: translateY(calc(-100% - var(--appbar-h, 60px))); opacity: 0; pointer-events: none; }
   .tab.sub-on { color: var(--text); }
   .tab.sub-on::after { content: ""; position: absolute; top: -1px; left: 32%; right: 32%; height: 2px; background: var(--sage-line); border-radius: 0 0 2px 2px; }
 }
@@ -2394,7 +2398,7 @@ function showView(v) {
   for (const k of Object.keys(TITLES)) $('view-' + k).hidden = k !== v;
   $('pageTitle').textContent = TITLES[v];
   $('fab').hidden = !FAB_FOR[v];
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); document.body.classList.remove('nav-hide'); lastY = 0;
   $('btnHome').classList.toggle('on', v === 'home');
   if (v === 'chat') renderChat();
   if (v === 'seating') renderHall();
@@ -2402,7 +2406,16 @@ function showView(v) {
 }
 $('fab').onclick = () => FAB_FOR[view] && FAB_FOR[view]();
 document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { if (t.dataset.view === view) window.scrollTo({ top: 0, behavior: 'smooth' }); else showView(t.dataset.view); }));
-addEventListener('scroll', () => $('appbar').classList.toggle('scrolled', scrollY > 4), { passive: true });
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  const y = scrollY, d = y - lastY;
+  $('appbar').classList.toggle('scrolled', y > 4);
+  document.body.classList.toggle('nav-float', y > 40);
+  if (y < 40) document.body.classList.remove('nav-hide');
+  if (Math.abs(d) > 6) { if (y >= 40) document.body.classList.toggle('nav-hide', d > 0); lastY = y; }
+}, { passive: true });
+const setAppbarH = () => document.documentElement.style.setProperty('--appbar-h', $('appbar').offsetHeight + 'px');
+setAppbarH(); addEventListener('resize', setAppbarH);
 function renderAll() { renderHome(); renderTodos(); renderAblauf(); renderGuests(); renderRsvp(); renderSeating(); renderBudget(); renderWissen(); renderWho(); }
 
 // ---------- chat (Gemini) ----------
