@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Data (GitHub) and chat (Gemini) are never cached here.
-const CACHE = 'hochzeit-v21';
+const CACHE = 'hochzeit-v22';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './hero.jpg'];
 
 self.addEventListener('install', (e) => {
@@ -29,5 +29,22 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => null);
     if (cached) { e.waitUntil(network); return cached; }
     return (await network) || Response.error();
+  }));
+});
+
+// Push reminders (sent by the daily GitHub Action of the data repo).
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Hochzeitsplaner', {
+    body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', tag: d.tag || 'heute', data: { url: d.url || './?view=todos' },
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.navigate(url).then((w) => (w || c).focus()).catch(() => c.focus());
+    return self.clients.openWindow(url);
   }));
 });

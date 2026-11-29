@@ -358,6 +358,15 @@ dialog.sheet::backdrop { background: rgba(20,12,8,.42); animation: fadebg .2s; }
 .navgrid b { font: 400 21px/1.1 var(--serif2); }
 .navgrid small { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
 .navgrid small.warn { color: var(--danger); }
+.wcard { display: block; width: 100%; border: 0; text-align: left; padding: 14px; margin-top: 8px; color: inherit; }
+.wcard:active { background: var(--surface-2); }
+.wcard .title { font: 400 20px/1.2 var(--serif2); margin-bottom: 4px; }
+.wtext { font-size: 14.5px; color: var(--muted); white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; }
+.who { padding: 16px; margin-top: 12px; }
+.who .t { font: 400 22px/1.2 var(--serif2); }
+.who p { color: var(--muted); font-size: 14px; margin: 4px 0 12px; }
+.who .primary, .who .secondary { padding: 14px; }
+#wText { min-height: 220px; }
 .bgrid.four { grid-template-columns: repeat(4, 1fr); }
 .bgrid.four span { display: block; line-height: 1.25; }
 .rset { padding: 18px 16px; margin-top: 12px; }
@@ -482,6 +491,7 @@ ol.steps li { margin-bottom: 8px; }
         <div><b id="hStd">–</b><span>bis Standesamt</span></div>
       </div>
     </div>
+    <div class="card who" id="whoBanner" hidden></div>
     <div class="tiles">
       <button class="tile" data-go="todos">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4 4L19 7"/></svg></span>
@@ -642,8 +652,17 @@ ol.steps li { margin-bottom: 8px; }
     <div id="budgetList"></div>
   </section>
 
+  <!-- Knowledge -->
+  <section class="view" id="view-wissen" hidden>
+    <div class="subnav"><button data-go="chat">Chat</button><button data-go="wissen" aria-current="page">Wissen</button></div>
+    <p class="hint" style="margin:12px 4px 10px">Alles, was ihr euch merken wollt. Der Chat kennt diese Einträge und beantwortet Fragen dazu, z. B. „Wer bringt die Bierbänke?“</p>
+    <div class="searchrow"><input class="search" id="wSearch" type="search" placeholder="Wissen durchsuchen" enterkeyhint="search" autocomplete="off"></div>
+    <div id="wList"></div>
+  </section>
+
   <!-- Chat -->
   <section class="view chatview" id="view-chat" hidden>
+    <div class="subnav"><button data-go="chat" aria-current="page">Chat</button><button data-go="wissen">Wissen</button></div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <form class="composer" id="composer">
       <textarea id="chatinput" rows="1" placeholder="Was hat sich getan?" enterkeyhint="send"></textarea>
@@ -676,6 +695,8 @@ ol.steps li { margin-bottom: 8px; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></svg>Budget</button>
     <button class="tab" role="tab" data-view="chat" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>Chat</button>
+    <button class="tab rail" role="tab" data-view="wissen" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 8h7M8.5 11.5h5"/></svg>Wissen</button>
   </div>
 </nav>
 
@@ -685,6 +706,7 @@ ol.steps li { margin-bottom: 8px; }
 <datalist id="dlNamen"></datalist>
 <datalist id="dlBudgetKat"></datalist>
 <datalist id="dlWer"></datalist>
+<datalist id="dlWissenKat"></datalist>
 <datalist id="dlOrte"></datalist>
 
 <!-- Task sheet -->
@@ -883,6 +905,18 @@ ol.steps li { margin-bottom: 8px; }
   </form>
 </dialog>
 
+<!-- Knowledge entry -->
+<dialog class="sheet" id="dlgWissen">
+  <form method="dialog" id="wissenForm">
+    <div class="grabber"></div>
+    <div class="sheet-head"><button type="button" class="textbtn l" data-close>Abbrechen</button><h3 id="wissenTitle">Eintrag</h3><button type="submit" class="textbtn r">Fertig</button></div>
+    <div class="field"><label for="wTitel">Titel</label><input id="wTitel" required autocomplete="off" placeholder="z. B. Standesamt: Getränke"></div>
+    <div class="field"><label for="wKat">Kategorie</label><input id="wKat" list="dlWissenKat" autocomplete="off" placeholder="z. B. Standesamt"></div>
+    <div class="field"><label for="wText">Inhalt</label><textarea id="wText" rows="10"></textarea></div>
+    <div class="stack"><button type="button" class="danger" id="wDelete">Eintrag löschen</button></div>
+  </form>
+</dialog>
+
 <!-- Settings -->
 <dialog class="sheet" id="dlgSettings">
   <form method="dialog" id="settingsForm">
@@ -898,6 +932,13 @@ ol.steps li { margin-bottom: 8px; }
     <div class="field"><label for="sModel">Gemini-Modell</label>
       <div class="modelrow"><input id="sModel" list="modelList" autocapitalize="off" spellcheck="false" placeholder="automatisch"><button type="button" id="sLoadModels">Laden</button></div>
       <datalist id="modelList"></datalist>
+    </div>
+    <div class="field"><label>Dieses Gerät gehört</label>
+      <div class="optrow" id="sPerson"><button type="button" data-v="Robin">Robin</button><button type="button" data-v="Corinna">Corinna</button></div>
+    </div>
+    <div class="field"><label>Erinnerungen</label>
+      <button type="button" class="secondary" id="sPush">Erinnerungen einschalten</button>
+      <p class="hint" id="sPushInfo" style="margin:6px 0 0"></p>
     </div>
     <p class="hint" id="sInfo"></p>
     <div class="stack">
@@ -921,18 +962,18 @@ ol.steps li { margin-bottom: 8px; }
 'use strict';
 const WEDDING = new Date('2027-06-26T00:00:00');
 const STANDESAMT = '2027-06-11';
-const FILES = { todos: 'todos.json', gaeste: 'gaeste.json', budget: 'budget.json', ablauf: 'ablauf.json', sitzplan: 'sitzplan.json' };
+const FILES = { todos: 'todos.json', gaeste: 'gaeste.json', budget: 'budget.json', ablauf: 'ablauf.json', sitzplan: 'sitzplan.json', wissen: 'wissen.json', push: 'push.json' };
 const EMPTY = { todos: () => ({ version: 1, todos: [] }), gaeste: () => ({ version: 1, gaeste: [] }), budget: () => ({ version: 1, limit: 30000, posten: [] }),
-  ablauf: () => ({ version: 1, punkte: [] }), sitzplan: () => ({ version: 1, saal: { name: 'Festsaal', breite: 20, laenge: 14 }, elemente: [] }) };
-const ARR = { todos: 'todos', gaeste: 'gaeste', budget: 'posten', ablauf: 'punkte', sitzplan: 'elemente' };
+  ablauf: () => ({ version: 1, punkte: [] }), wissen: () => ({ version: 1, eintraege: [] }), push: () => ({ version: 1, abos: [] }), sitzplan: () => ({ version: 1, saal: { name: 'Festsaal', breite: 20, laenge: 14 }, elemente: [] }) };
+const ARR = { todos: 'todos', gaeste: 'gaeste', budget: 'posten', ablauf: 'punkte', sitzplan: 'elemente', wissen: 'eintraege', push: 'abos' };
 const PEOPLE = ['Robin', 'Corinna', 'Beide', 'Nicht zugewiesen'];
 const RSVP = ['Zusage', 'Nicht festgelegt', 'Absage'];
 const ESSEN = ['Alles', 'Vegetarisch', 'Vegan'];
 const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
 const FALLBACK_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
-const TITLES = { home: 'Übersicht', todos: 'Aufgaben', ablauf: 'Ablauf', guests: 'Gäste', rsvp: 'RSVP', seating: 'Sitzplan', budget: 'Budget', chat: 'Chat' };
+const TITLES = { home: 'Übersicht', todos: 'Aufgaben', ablauf: 'Ablauf', guests: 'Gäste', rsvp: 'RSVP', seating: 'Sitzplan', budget: 'Budget', chat: 'Chat', wissen: 'Wissen' };
 // On the phone Ablauf and Sitzplan live inside the Aufgaben and Gäste tabs.
-const PARENT = { rsvp: 'guests', seating: 'guests' };
+const PARENT = { rsvp: 'guests', seating: 'guests', wissen: 'chat' };
 const $ = (id) => document.getElementById(id);
 
 // ---------- local settings ----------
@@ -970,7 +1011,7 @@ const initials = (name) => String(name || '?').trim().split(/\s+/).map((p) => p[
 const money = (v) => { if (typeof v === 'number') return Math.max(0, round2(v)); const t = String(v ?? '').replace(/[\s€]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); return Math.max(0, round2(parseFloat(t))); };
 function nextId(list, prefix) {
   let max = 0; for (const x of list) { const m = new RegExp('^' + prefix + '(\\d+)$').exec(x.id || ''); if (m) max = Math.max(max, +m[1]); }
-  return prefix + String(max + 1).padStart(['t', 'b', 'a', 's'].includes(prefix) ? 2 : 3, '0');
+  return prefix + String(max + 1).padStart(['t', 'b', 'a', 's', 'w'].includes(prefix) ? 2 : 3, '0');
 }
 const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
 function cleanTodo(f) {
@@ -1266,7 +1307,7 @@ $('todoList').addEventListener('click', (e) => {
 
 let editTodo = null;
 function optSet(groupId, v) { pressed(groupId, v); $(groupId).dataset.value = v; }
-['tWer', 'gRsvp', 'gSeite', 'pTag', 'gEssen'].forEach((id) => $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) optSet(id, b.dataset.v); }));
+['tWer', 'gRsvp', 'gSeite', 'pTag', 'gEssen', 'sPerson'].forEach((id) => $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) optSet(id, b.dataset.v); }));
 function openTodo(t) {
   if (!t && t !== null) return;
   editTodo = t ? t.id : null;
@@ -1349,7 +1390,7 @@ function renderGuests() {
     for (const { g, kid } of ordered) {
       const r = g.rsvp || 'Nicht festgelegt';
       const pill = r === 'Zusage' ? '<span class="pill ok">Zusage</span>' : r === 'Absage' ? '<span class="pill no">Absage</span>' : '<span class="pill">offen</span>';
-      const sub = [g.partner && !kid ? '♥ ' + g.partner : '', kid ? 'Kind' : '', !split && sideOf(g) ? sideOf(g) + '-Seite' : '', gf.e === 'hochzeit' && g.standesamt ? 'Standesamt' : '', gf.e === 'hochzeit' && seats.get(g.id) ? seats.get(g.id).name : ''].filter(Boolean).join(' · ');
+      const sub = [g.partner && !kid && (gf.e !== 'standesamt' || byName.get(g.partner)?.standesamt) ? '♥ ' + g.partner : '', kid ? 'Kind' : '', !split && sideOf(g) ? sideOf(g) + '-Seite' : '', gf.e === 'hochzeit' && g.standesamt ? 'Standesamt' : '', gf.e === 'hochzeit' && seats.get(g.id) ? seats.get(g.id).name : ''].filter(Boolean).join(' · ');
       html += `<div class="item${kid ? ' kid' : ''}" data-id="${esc(g.id)}" role="button" tabindex="0">
         <div class="avatar${sideOf(g) === 'Bräutigam' ? ' b' : ''}">${esc(initials(g.name))}</div>
         <div class="main"><div class="title">${esc(g.name)}</div>${sub ? `<div class="note">${esc(sub)}</div>` : ''}</div>
@@ -2220,13 +2261,132 @@ $('formForm').addEventListener('submit', async (e) => {
 
 $('btnHome').onclick = () => showView('home');
 
+// ---------- knowledge (wissen.json): notes the chat can answer from ----------
+function cleanWissen(f) {
+  const o = {};
+  if ('titel' in f) o.titel = String(f.titel || '').trim().slice(0, 160);
+  if ('kategorie' in f) o.kategorie = String(f.kategorie || '').trim().slice(0, 60) || 'Allgemein';
+  if ('text' in f) o.text = String(f.text || '').trim().slice(0, 6000);
+  return o;
+}
+function renderWissen() {
+  const all = db.wissen.eintraege, q = $('wSearch').value.trim().toLowerCase();
+  $('dlWissenKat').innerHTML = uniq(['Allgemein', 'Standesamt', 'Hochzeit', 'Dienstleister', ...all.map((e) => e.kategorie)]).map((c) => `<option value="${esc(c)}">`).join('');
+  const list = all.filter((e) => !q || [e.titel, e.kategorie, e.text].join(' ').toLowerCase().includes(q));
+  if (!list.length) {
+    $('wList').innerHTML = `<div class="empty">${all.length ? 'Nichts gefunden.' : 'Noch nichts gespeichert. Mit + eintragen oder im Chat „Merke dir …“ schreiben.'}</div>`;
+    return;
+  }
+  const groups = new Map();
+  for (const e of list) { const k = e.kategorie || 'Allgemein'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+  $('wList').innerHTML = [...groups.keys()].sort((a, b) => a.localeCompare(b, 'de')).map((k) => `<div class="group"><h3>${esc(k)}<span>${groups.get(k).length}</span></h3>` +
+    groups.get(k).sort((a, b) => (a.titel || '').localeCompare(b.titel || '', 'de')).map((e) => `<button class="card wcard" data-id="${esc(e.id)}">
+      <div class="title">${esc(e.titel)}${flashIds.has(e.id) ? ' <span class="pill flash">geändert</span>' : ''}</div><div class="wtext">${esc(e.text)}</div></button>`).join('') + '</div>').join('');
+}
+$('wSearch').addEventListener('input', renderWissen);
+$('wList').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) openWissen(db.wissen.eintraege.find((x) => x.id === b.dataset.id)); });
+let editWissen = null;
+function openWissen(w) {
+  if (!w && w !== null) return;
+  editWissen = w ? w.id : null;
+  $('wissenTitle').textContent = w ? 'Eintrag' : 'Neuer Eintrag';
+  $('wTitel').value = w?.titel || ''; $('wKat').value = w?.kategorie || ''; $('wText').value = w?.text || '';
+  $('wDelete').hidden = !w;
+  $('dlgWissen').showModal();
+  if (!w) setTimeout(() => $('wTitel').focus(), 300);
+}
+$('wissenForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = cleanWissen({ titel: $('wTitel').value, kategorie: $('wKat').value, text: $('wText').value });
+  if (!f.titel) { $('wTitel').focus(); return; }
+  const id = editWissen; $('dlgWissen').close();
+  try {
+    await commit('wissen', (d) => { if (id) { const x = d.eintraege.find((y) => y.id === id); if (x) Object.assign(x, f); } else d.eintraege.push({ id: nextId(d.eintraege, 'w'), ...f }); }, (id ? 'Wissen geändert: ' : 'Wissen neu: ') + f.titel);
+    toast(id ? 'Gespeichert' : 'Gemerkt', 1400);
+  } catch (err) { toast(err.message, 3500); }
+});
+$('wDelete').onclick = async () => {
+  const id = editWissen, w = db.wissen.eintraege.find((x) => x.id === id);
+  if (!w || !confirm(`„${w.titel}“ löschen?`)) return;
+  $('dlgWissen').close();
+  try { await commit('wissen', (d) => { d.eintraege = d.eintraege.filter((x) => x.id !== id); }, 'Wissen gelöscht: ' + w.titel); toast('Gelöscht', 1400); }
+  catch (err) { toast(err.message, 3500); }
+};
+
+// ---------- whose device + push reminders ----------
+// A daily GitHub Action in the private data repo sends today's tasks to the subscriptions in push.json.
+const VAPID_PUBLIC = 'BIwFeMua0nmO-ldma7Nu0XblLfbOJ34uFcY1RUUNp05HfsD35uVvQTEGiyOddodtar72S9GCQs4EJns7f1o41kg';
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+const deviceName = () => (/iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) || isIOS() ? 'iPad' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computer');
+const b64uBytes = (s) => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+const pushOn = () => !!store.get('push', '');
+async function enablePush() {
+  if (!cfg.person) throw new Error('Erst festlegen, wem dieses Gerät gehört.');
+  if (!hasGitHub()) throw new Error('Erst mit GitHub verbinden.');
+  if (!pushSupported()) throw new Error(isIOS() && !isStandalone() ? 'Auf dem iPhone geht das nur in der App vom Home-Bildschirm.' : 'Dieser Browser kann keine Push-Nachrichten empfangen.');
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') throw new Error('Mitteilungen sind nicht erlaubt. Am iPhone unter Einstellungen → Mitteilungen → Hochzeit erlauben.');
+  const reg = await navigator.serviceWorker.ready;
+  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(VAPID_PUBLIC) }));
+  const j = sub.toJSON();
+  await commit('push', (d) => { d.abos = d.abos.filter((a) => a.endpoint !== j.endpoint); d.abos.push({ person: cfg.person, geraet: deviceName(), seit: isoToday(), endpoint: j.endpoint, keys: j.keys }); }, `Push-Erinnerung an: ${cfg.person} (${deviceName()})`);
+  store.set('push', j.endpoint);
+}
+async function disablePush() {
+  const endpoint = store.get('push', '');
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch {}
+  if (endpoint && hasGitHub()) await commit('push', (d) => { d.abos = d.abos.filter((a) => a.endpoint !== endpoint); }, 'Push-Erinnerung aus: ' + (cfg.person || deviceName()));
+  store.set('push', '');
+}
+async function setPerson(p) {
+  cfg.person = p; store.set('cfg', cfg);
+  const endpoint = store.get('push', '');
+  if (endpoint && hasGitHub()) await commit('push', (d) => { const a = d.abos.find((x) => x.endpoint === endpoint); if (a) a.person = p; }, 'Push-Erinnerung an: ' + p);
+  renderWho();
+}
+function renderWho() {
+  const box = $('whoBanner');
+  if (!hasGitHub()) { box.hidden = true; return; }
+  if (!cfg.person) {
+    box.hidden = false;
+    box.innerHTML = '<div class="t">Wem gehört dieses Gerät?</div><p>Damit der Chat weiß, wer schreibt, und die Erinnerungen beim Richtigen ankommen.</p><div class="row2"><button type="button" class="secondary" data-who="Robin">Robin</button><button type="button" class="secondary" data-who="Corinna">Corinna</button></div>';
+    return;
+  }
+  const canAsk = !pushOn() && store.get('pushAsk', true) && (pushSupported() || (isIOS() && !isStandalone()));
+  box.hidden = !canAsk;
+  if (canAsk) box.innerHTML = `<div class="t">Morgens an heutige Aufgaben erinnern?</div><p>${isIOS() && !isStandalone() ? 'Geht auf dem iPhone nur in der App vom Home-Bildschirm. Dort hier tippen.' : `Eine Push-Nachricht, wenn etwas für ${esc(cfg.person)} fällig ist.`}</p><div class="row2"><button type="button" class="secondary" data-push="no">Nicht jetzt</button><button type="button" class="primary" data-push="yes">Einschalten</button></div>`;
+}
+$('whoBanner').addEventListener('click', async (e) => {
+  const who = e.target.closest('[data-who]'); if (who) { await setPerson(who.dataset.who).catch((err) => toast(err.message, 3500)); toast(`Gerät gehört ${who.dataset.who}`, 1600); return; }
+  const p = e.target.closest('[data-push]'); if (!p) return;
+  if (p.dataset.push === 'no') { store.set('pushAsk', false); renderWho(); return; }
+  p.disabled = true;
+  try { await enablePush(); toast('Erinnerungen sind an', 1800); } catch (err) { toast(err.message, 4500); }
+  p.disabled = false; renderWho();
+});
+function renderPushSetting() {
+  $('sPush').textContent = pushOn() ? 'Erinnerungen ausschalten' : 'Erinnerungen einschalten';
+  $('sPushInfo').textContent = pushOn() ? `An: jeden Morgen eine Nachricht, wenn für ${cfg.person || 'dich'} etwas fällig ist.` : 'Jeden Morgen eine Push-Nachricht mit den Aufgaben, die heute fällig sind.';
+}
+$('sPush').onclick = async () => {
+  const p = $('sPerson').dataset.value; if (p && p !== cfg.person) await setPerson(p).catch(() => {});
+  $('sPush').disabled = true;
+  try {
+    if (pushOn()) { await disablePush(); toast('Erinnerungen aus', 1400); } else { await enablePush(); toast('Erinnerungen sind an', 1800); }
+    renderPushSetting();
+  } catch (err) { $('sPushInfo').textContent = err.message; }
+  finally { $('sPush').disabled = false; renderWho(); }
+};
+
 // ---------- sheets ----------
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 document.querySelectorAll('dialog.sheet').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
 
 // ---------- views ----------
 let view = 'home';
-const FAB_FOR = { todos: () => openTodo(null), guests: () => openGuest(null), budget: () => openPosten(null), ablauf: () => openPunkt(null), seating: () => $('dlgAdd').showModal() };
+const FAB_FOR = { todos: () => openTodo(null), guests: () => openGuest(null), budget: () => openPosten(null), ablauf: () => openPunkt(null), seating: () => $('dlgAdd').showModal(), wissen: () => openWissen(null) };
 function showView(v) {
   if (!TITLES[v]) v = 'home';
   view = v; store.set('view', v);
@@ -2243,7 +2403,7 @@ function showView(v) {
 $('fab').onclick = () => FAB_FOR[view] && FAB_FOR[view]();
 document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { if (t.dataset.view === view) window.scrollTo({ top: 0, behavior: 'smooth' }); else showView(t.dataset.view); }));
 addEventListener('scroll', () => $('appbar').classList.toggle('scrolled', scrollY > 4), { passive: true });
-function renderAll() { renderHome(); renderTodos(); renderAblauf(); renderGuests(); renderRsvp(); renderSeating(); renderBudget(); }
+function renderAll() { renderHome(); renderTodos(); renderAblauf(); renderGuests(); renderRsvp(); renderSeating(); renderBudget(); renderWissen(); renderWho(); }
 
 // ---------- chat (Gemini) ----------
 let chatLog = store.get('chat', []);
@@ -2268,14 +2428,15 @@ function systemPrompt() {
   const weekday = new Date().toLocaleDateString('de-DE', { weekday: 'long' });
   const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined && o[k] !== '').map((k) => [k, o[k]]));
   return `Du bist der Assistent im Hochzeitsplaner von Robin und Corinna. Hochzeit: 26.06.2027, The White House, Mahlberg. Standesamtliche Trauung: eigener Tag, Wunschtermin 11.06.2027.
-Heute ist ${weekday}, ${fmtDate(isoToday())} (Zeitzone Europe/Berlin). Wer schreibt, ist Robin, außer die Nachricht sagt etwas anderes.
+Heute ist ${weekday}, ${fmtDate(isoToday())} (Zeitzone Europe/Berlin). Wer schreibt, ist ${cfg.person || 'Robin'}, außer die Nachricht sagt etwas anderes.
 
-Es gibt fünf Listen:
+Es gibt sechs Listen:
 1. "aufgaben": id, aufgabe, bereich, datum (JJJJ-MM-TT oder leer), notiz, status (offen|erledigt), verantwortlich (Robin|Corinna|Beide|Nicht zugewiesen). Aufgaben fürs Standesamt haben bereich "Standesamt".
 2. "gaeste": id, name, familie (Kategorie, z. B. Freunde, Verwandte, Elternteil, Trauzeugen), seite (Braut|Bräutigam|leer), partner (Name), rsvp (Zusage|Absage|Nicht festgelegt), standesamt (true = auch beim Standesamt eingeladen), kinderVon (Name eines Elternteils, nur bei Kindern), eingeladen (true = Einladung verschickt), essen (Alles|Vegetarisch|Vegan|leer), allergien (Text), uebernachtung (true = braucht Übernachtung), rsvpNotiz (Nachricht aus dem Gäste-Formular, nur lesen).
 3. "budget": id, posten, kategorie, kosten (geplanter Betrag in Euro), bezahlt (tatsächlich bezahlter Betrag in Euro), abgeschlossen (true = fertig, es kommt nichts mehr dazu). Beträge als Zahl mit Punkt und bis zu zwei Nachkommastellen, z. B. 1234.5. Budget-Grenze gesamt: ${db.budget.limit || 0} €. Für Summen zählt bei abgeschlossenen Posten "bezahlt", bei offenen "kosten".
 4. "ablauf": Tagesablauf. id, tag (hochzeit = 26.06.2027 | standesamt = 11.06.2027), zeit (Beginn HH:MM), ende (HH:MM oder leer), titel, ort, wer (zuständig), notiz.
 5. "sitzplan": Tische und Bereiche im Saal "${db.sitzplan.saal.name}". id, typ (Tische: rund|eckig|tafel|braut; Bereiche: tanzflaeche|buehne|buffet|bar|eingang|sonstiges), name, plaetze, gaeste (IDs der Gäste an diesem Tisch). Einen Gast an einen Tisch setzen: "aendern" beim Tisch mit dem vollständigen neuen gaeste-Array; vom alten Tisch wird er automatisch entfernt. Partner/in und Kinder kommen mit an denselben Tisch, wenn nichts anderes gesagt wird. Neue Tische mit "neu" (typ, name, plaetze); die Position wählt die App.
+6. "wissen": Wissensspeicher mit Infos, die sich die beiden merken wollen. id, titel, kategorie (z. B. Standesamt, Hochzeit, Dienstleister), text. Fragen beantwortest du auch aus diesen Einträgen. „Merke dir …“ oder „Notiere …“ legt einen neuen Eintrag an oder ergänzt einen passenden; beim Ergänzen den bisherigen text vollständig übernehmen und erweitern, nie kürzen.
 
 Setze die Nachricht in Änderungen um. Regeln:
 - Ordne Aussagen bestehenden Einträgen zu, statt Dubletten anzulegen. Namen von Gästen dürfen ungenau geschrieben sein (z. B. nur Vorname).
@@ -2311,7 +2472,10 @@ ablauf:
 ${JSON.stringify(sortPunkte(db.ablauf.punkte).map((p) => pick(p, ['id', 'tag', 'zeit', 'ende', 'titel', 'ort', 'wer', 'notiz'])))}
 
 sitzplan:
-${JSON.stringify(db.sitzplan.elemente.map((e) => pick(e, ['id', 'typ', 'name', 'plaetze', 'gaeste'])))}`;
+${JSON.stringify(db.sitzplan.elemente.map((e) => pick(e, ['id', 'typ', 'name', 'plaetze', 'gaeste'])))}
+
+wissen:
+${JSON.stringify(db.wissen.eintraege.map((e) => pick(e, ['id', 'titel', 'kategorie', 'text'])))}`;
 }
 
 async function askGemini(text) {
@@ -2353,6 +2517,7 @@ const LISTS = {
   gaeste: { file: 'gaeste', arr: 'gaeste', clean: cleanGuest, prefix: 'g', name: (x) => x.name, defaults: { familie: '', seite: '', partner: '', rsvp: 'Nicht festgelegt', standesamt: false } },
   budget: { file: 'budget', arr: 'posten', clean: cleanPosten, prefix: 'b', name: (x) => x.posten, defaults: { kategorie: 'Sonstiges', kosten: 0, bezahlt: 0 } },
   ablauf: { file: 'ablauf', arr: 'punkte', clean: cleanPunkt, prefix: 'a', name: (x) => x.titel, defaults: { tag: 'hochzeit', zeit: '', ende: '', ort: '', wer: '', notiz: '' } },
+  wissen: { file: 'wissen', arr: 'eintraege', clean: cleanWissen, prefix: 'w', name: (x) => x.titel, defaults: { kategorie: 'Allgemein', text: '' } },
   sitzplan: { file: 'sitzplan', arr: 'elemente', clean: cleanEl, prefix: 's', name: (x) => x.name, defaults: { typ: 'rund' },
     create: (d, f) => { const it = newElement(d, f.typ, { name: f.name, plaetze: f.plaetze }); if (f.gaeste && TYPES[it.typ].table) it.gaeste = f.gaeste; return it; },
     after: (arr, me) => { if (!me.gaeste) return; const ok = guestById(); me.gaeste = me.gaeste.filter((id) => ok.has(id)); seatUnique(arr, me); } },
@@ -2364,6 +2529,7 @@ function describe(listKey, op, before, f) {
     if (listKey === 'budget') return `Neuer Posten: ${f.posten} (${eur(f.kosten)})`;
     if (listKey === 'ablauf') return `Neuer Programmpunkt: ${f.zeit ? f.zeit + ' ' : ''}${f.titel}`;
     if (listKey === 'sitzplan') return `Neu im Sitzplan: ${f.name}`;
+    if (listKey === 'wissen') return `Gemerkt: ${f.titel}`;
     return `Neue Aufgabe: ${f.aufgabe}${f.datum ? ' (' + fmtDate(f.datum) + ')' : ''}${f.verantwortlich && f.verantwortlich !== 'Nicht zugewiesen' ? ', ' + f.verantwortlich : ''}`;
   }
   const label = before ? L.name(before) : op.id;
@@ -2393,6 +2559,7 @@ function describe(listKey, op, before, f) {
   if ('ort' in f && f.ort) p.push('Ort ' + f.ort);
   if ('wer' in f) p.push(f.wer ? 'zuständig: ' + f.wer : 'ohne Zuständigkeit');
   if ('plaetze' in f) p.push(f.plaetze + ' Plätze');
+  if ('text' in f) p.push('Inhalt aktualisiert');
   if ('gaeste' in f) { const byId = guestById(); const n = f.gaeste.map((id) => byId.get(id)?.name).filter(Boolean); p.push(n.length ? 'am Tisch: ' + n.join(', ') : 'Tisch leer'); }
   const newName = f.aufgabe || f.name || f.posten || f.titel; if (newName && before && newName !== L.name(before)) p.push(`umbenannt in „${newName}“`);
   return `${label}: ${p.join(', ') || 'geändert'}`;
@@ -2494,12 +2661,14 @@ $('chatinput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.
 function openSettings(info) {
   $('sOwner').value = cfg.owner; $('sRepo').value = cfg.repo; $('sToken').value = cfg.token; $('sGemini').value = cfg.gemini;
   $('sModel').value = cfg.model === DEFAULT_MODEL ? '' : cfg.model;
+  optSet('sPerson', cfg.person || ''); renderPushSetting();
   $('sInfo').textContent = info || ''; $('dlgSettings').showModal();
 }
 $('btnSettings').onclick = () => openSettings();
 $('settingsForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   cfg = { ...cfg, owner: $('sOwner').value.trim(), repo: $('sRepo').value.trim() || 'hochzeit-daten', token: $('sToken').value.trim(), gemini: $('sGemini').value.trim(), model: $('sModel').value.trim() || DEFAULT_MODEL };
+  const person = $('sPerson').dataset.value; if (person && person !== cfg.person) setPerson(person).catch(() => {});
   store.set('cfg', cfg);
   $('dlgSettings').close();
   await refresh();
@@ -2577,7 +2746,9 @@ addEventListener('online', () => refresh(true));
 const oldCache = store.get('cache', null); if (oldCache && !store.get('cache_todos', null)) { db.todos = oldCache; store.set('cache_todos', oldCache); }
 applySetupHash();
 renderAll();
-showView(store.get('view', 'home'));
+const startView = new URLSearchParams(location.search).get('view');
+if (startView) window.history.replaceState(null, '', location.pathname + location.hash);
+showView(TITLES[startView] ? startView : store.get('view', 'home'));
 refresh(true);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(true); else flushMoves(); });
 if (!hasGitHub() && !cfg.gemini) openSettings('Willkommen. Am einfachsten am Laptop unter Einstellungen „Handy verbinden“ wählen und den QR-Code scannen.');
