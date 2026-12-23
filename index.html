@@ -429,12 +429,8 @@ ol.steps li { margin-bottom: 8px; }
 #fQr svg { max-width: 190px; }
 /* ---------- vows ---------- */
 .gelbox { padding: 26px 20px 22px; margin: 14px auto 0; max-width: 480px; text-align: center; }
-.gelbox .ico { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; margin: 0 auto 12px; }
-.gelbox .ico svg { width: 21px; height: 21px; }
 .gelbox h2 { font: 400 28px/1.15 var(--serif2); margin: 0 0 14px; }
 .gelbox p { color: var(--muted); font-size: 14.5px; margin: 14px 0 0; }
-.gelbox form { text-align: left; margin-top: 16px; }
-.gelerr { color: var(--danger); font-size: 14px; min-height: 20px; margin: 0 0 10px !important; }
 .gelhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 16px 2px 10px; }
 .gelhead h2 { font: italic 400 27px/1.15 var(--serif2); margin: 0; }
 .gelhead span { font: 600 10px/1.4 var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--sage); text-align: right; }
@@ -547,7 +543,7 @@ ol.steps li { margin-bottom: 8px; }
         <span class="bar ok"><i id="tSeatBar" style="width:0"></i></span>
       </button>
     </div>
-    <button class="card gelcard" data-go="geloebnis" style="border:0"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C12 4 7 9 5.5 17.5L4 20.5"/><path d="M20 4c.5 7-4 12-12 12.5"/><path d="M9 12.5h5"/></svg></span><span><b>Gelöbnisse</b><small>Jeder schreibt seins, geschützt mit eigenem Passwort</small></span></button>
+    <button class="card gelcard" data-go="geloebnis" style="border:0"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C12 4 7 9 5.5 17.5L4 20.5"/><path d="M20 4c.5 7-4 12-12 12.5"/><path d="M9 12.5h5"/></svg></span><span><b>Gelöbnisse</b><small>Jeder schreibt seins, der andere sieht es nicht</small></span></button>
     <div class="section-title"><h2>Als Nächstes</h2><button data-go="todos">Alle</button></div>
     <div class="card duelist" id="dueList"></div>
   </section>
@@ -644,24 +640,17 @@ ol.steps li { margin-bottom: 8px; }
   <!-- Vows -->
   <section class="view" id="view-geloebnis" hidden>
     <div class="subnav"><button data-go="ablauf">Ablauf</button><button data-go="geloebnis" aria-current="page">Gelöbnisse</button></div>
-    <div class="card gelbox" id="gelLogin">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="1.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></span>
-      <h2>Mein Gelöbnis</h2>
-      <div class="optrow" id="gelWho"><button type="button" data-v="Robin">Robin</button><button type="button" data-v="Corinna">Corinna</button></div>
-      <p id="gelInfo"></p>
-      <form id="gelForm" hidden>
-        <input id="gelUser" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" readonly style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none">
-        <div class="field"><label for="gelPw">Passwort</label><input id="gelPw" type="password" autocomplete="current-password"></div>
-        <div class="field" id="gelPw2F"><label for="gelPw2">Passwort wiederholen</label><input id="gelPw2" type="password" autocomplete="new-password"></div>
-        <p class="gelerr" id="gelErr" role="alert"></p>
-        <button type="submit" class="primary" id="gelGo">Öffnen</button>
-      </form>
+    <div class="card gelbox" id="gelAsk" hidden>
+      <h2>Wem gehört dieses Gerät?</h2>
+      <div class="optrow"><button type="button" data-v="Robin">Robin</button><button type="button" data-v="Corinna">Corinna</button></div>
+      <p>Hier erscheint dann nur das eigene Gelöbnis.</p>
     </div>
     <div id="gelEditor" hidden>
       <div class="gelhead"><h2 id="gelTitle"></h2><span id="gelState" role="status"></span></div>
       <textarea id="gelText" aria-label="Gelöbnis" placeholder="Schreib einfach los …"></textarea>
       <p class="gelfoot" id="gelCount"></p>
-      <div class="row2"><button type="button" class="secondary" id="gelPwBtn">Passwort</button><button type="button" class="primary" id="gelLockBtn">Sperren</button></div>
+      <button type="button" class="secondary" id="gelRetry" hidden>Nochmal laden</button>
+      <p class="gelfoot">Nur auf deinen Geräten zu sehen.</p>
     </div>
   </section>
 
@@ -965,19 +954,6 @@ ol.steps li { margin-bottom: 8px; }
     <div class="field"><label for="wKat">Kategorie</label><input id="wKat" list="dlWissenKat" autocomplete="off" placeholder="z. B. Standesamt"></div>
     <div class="field"><label for="wText">Inhalt</label><textarea id="wText" rows="10"></textarea></div>
     <div class="stack"><button type="button" class="danger" id="wDelete">Eintrag löschen</button></div>
-  </form>
-</dialog>
-
-<!-- New password for the vow -->
-<dialog class="sheet" id="dlgGelPw">
-  <form method="dialog" id="gelPwForm">
-    <div class="grabber"></div>
-    <div class="sheet-head"><button type="button" class="textbtn l" data-close>Abbrechen</button><h3>Neues Passwort</h3><span></span></div>
-    <input id="gelUser2" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" readonly style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none">
-    <div class="field"><label for="gelNew">Neues Passwort</label><input id="gelNew" type="password" autocomplete="new-password"></div>
-    <div class="field"><label for="gelNew2">Wiederholen</label><input id="gelNew2" type="password" autocomplete="new-password"></div>
-    <p class="gelerr" id="gelNewErr" role="alert"></p>
-    <button type="submit" class="primary" id="gelPwGo">Passwort ändern</button>
   </form>
 </dialog>
 
@@ -2408,6 +2384,7 @@ async function disablePush() {
 }
 async function setPerson(p) {
   cfg.person = p; store.set('cfg', cfg);
+  if (view === 'geloebnis') gelOpen();
   const endpoint = store.get('push', '');
   if (endpoint && hasGitHub()) await commit('push', (d) => { const a = d.abos.find((x) => x.endpoint === endpoint); if (a) a.person = p; }, 'Push-Erinnerung an: ' + p);
   renderWho();
@@ -2446,61 +2423,49 @@ $('sPush').onclick = async () => {
   finally { $('sPush').disabled = false; renderWho(); }
 };
 
-// ---------- vows: one encrypted file per person ----------
-// The text is encrypted on the device (PBKDF2 + AES-GCM) with a password only that person knows. GitHub, the
-// chat and the partner's device only ever see the encrypted form. Each person has an own file.
+// ---------- vows: one file per person, shown only on that person's device ----------
+// No password: the device owner decides. Once a vow was written here, the section stays with that person even if
+// "Dieses Gerät gehört" is switched later. The text is stored as base64, so nobody reads it by accident on GitHub.
 const GEL = { Robin: 'gel_robin', Corinna: 'gel_corinna' };
-const GEL_ITER = 600000;
-let gel = null;                        // unlocked session: { who, key, salt, iter, rev, saved, lastIv }
-let gelWho = '', gelMode = '', gelTimer = null, gelChain = Promise.resolve(), gelHiddenAt = 0;
-const b64Of = (buf) => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
-const bytesOf = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
-async function gelKey(pw, salt, iter) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytesOf(salt), iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-}
-async function gelEnc(key, text) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  return { iv: b64Of(iv), data: b64Of(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text))) };
-}
-const gelDec = async (key, box) => new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesOf(box.iv) }, key, bytesOf(box.data)));
-const gelSalt = () => b64Of(crypto.getRandomValues(new Uint8Array(16)));
+let gel = null;                        // { who, rev, saved, lastId } once loaded
+let gelTimer = null, gelChain = Promise.resolve(), gelRun = 0;
+const gelOwner = () => { const o = store.get('gelowner', ''); return GEL[o] ? o : GEL[cfg.person] ? cfg.person : ''; };
 const gelMerge = (theirs, mine) => (theirs.trim() ? theirs + '\n\n--- Fassung von diesem Gerät ---\n\n' + mine : mine);
-// Encrypted copy of unsaved text on this device, so nothing is lost offline.
-const gelDraft = (who, v) => store.set('geldraft_' + who, v);
-
+const gelRead = (d) => (d && d.text ? b64decode(d.text) : '');
+// Copy of unsaved text on this device, so nothing is lost offline.
+const gelDraft = (g, text) => store.set('geldraft_' + g.who, text === null ? null : { text: b64encode(text), rev: g.rev, id: g.lastId });
 async function gelSave(g, text) {
-  if (text === g.saved) return;
-  const box = await gelEnc(g.key, text);
-  gelDraft(g.who, { ...box, salt: g.salt, rev: g.rev });
-  const lastIv = g.lastIv; g.lastIv = box.iv;
+  if (text === g.saved) { gelDraft(g, null); return; }
+  const before = g.lastId, id = b64encode(String(Math.random())).slice(3, 15); g.lastId = id;
+  gelDraft(g, text);
   const res = await commit(GEL[g.who], (d) => {
-    // Changed on another device since it was opened here (a save of our own whose answer got lost does not count).
-    if (d.data && d.rev !== g.rev && d.iv !== lastIv) return { conflict: structuredClone(d) };
-    Object.assign(d, { person: g.who, rev: (d.rev || 0) + 1, salt: g.salt, iter: g.iter, ...box });
+    if (d.salt && !d.text) return { locked: true };
+    // Changed on another device since it was loaded here (a save of our own whose answer got lost does not count).
+    if (d.text !== undefined && d.rev !== g.rev && d.id !== before) return { conflict: structuredClone(d) };
+    Object.assign(d, { person: g.who, rev: (d.rev || 0) + 1, id, text: b64encode(text) });
     return { rev: d.rev };
   }, 'Gelöbnis gespeichert');
+  if (res.locked) throw new Error('Dieses Gelöbnis ist noch mit Passwort geschützt.');
   if (res.conflict) {
-    if (res.conflict.salt !== g.salt) throw new Error('Das Passwort wurde auf einem anderen Gerät geändert. Bitte sperren und neu öffnen.');
-    const theirs = await gelDec(g.key, res.conflict);
-    g.rev = res.conflict.rev; g.saved = theirs;
-    const mine = gel === g ? $('gelText').value : text;
-    if (theirs === mine) { gelDraft(g.who, null); return; }
+    const theirs = gelRead(res.conflict), mine = gel === g ? $('gelText').value : text;
+    g.rev = res.conflict.rev; g.lastId = res.conflict.id; g.saved = theirs;
+    if (theirs === mine) { gelDraft(g, null); return; }
     const both = gelMerge(theirs, mine);
     if (gel === g) { $('gelText').value = both; gelStats(); toast('Auf einem anderen Gerät geändert. Beide Fassungen stehen jetzt im Text.', 5000); }
     return gelSave(g, both);
   }
   g.rev = res.rev; g.saved = text;
-  if (gel !== g || $('gelText').value === text) gelDraft(g.who, null);
+  if (text.trim()) store.set('gelowner', g.who);
+  if (gel !== g || $('gelText').value === text) gelDraft(g, null);
 }
 // Saves run one after the other.
 function gelQueue(g, text) {
   clearTimeout(gelTimer);
-  const run = gelChain.then(() => gelSave(g, text));
-  gelChain = run.catch(() => {});
+  if (text === g.saved) return gelChain;
   if (gel === g) $('gelState').textContent = 'Speichert …';
+  const run = gelChain.then(() => gelSave(g, text)); gelChain = run.catch(() => {});
   return run.then(() => { if (gel === g) $('gelState').textContent = $('gelText').value === g.saved ? 'Gespeichert' : 'Ungespeichert'; })
-    .catch((err) => { if (gel === g) $('gelState').textContent = 'Noch nicht gespeichert'; toast(err.message + ' Der Text bleibt verschlüsselt auf diesem Gerät.', 4500); });
+    .catch((err) => { if (gel === g) $('gelState').textContent = 'Noch nicht gespeichert'; toast(err.message + ' Der Text bleibt auf diesem Gerät erhalten.', 4500); });
 }
 function gelStats() {
   const w = ($('gelText').value.match(/\S+/g) || []).length;
@@ -2509,103 +2474,41 @@ function gelStats() {
 }
 $('gelText').addEventListener('input', () => {
   const g = gel; if (!g) return;
-  gelStats(); $('gelState').textContent = 'Ungespeichert';
-  clearTimeout(gelTimer);
-  gelTimer = setTimeout(async () => {
-    const box = await gelEnc(g.key, $('gelText').value); if (gel !== g) return;
-    gelDraft(g.who, { ...box, salt: g.salt, rev: g.rev });
-    gelTimer = setTimeout(() => { if (gel === g) gelQueue(g, $('gelText').value); }, 2500);
-  }, 500);
+  gelDraft(g, $('gelText').value); gelStats(); $('gelState').textContent = 'Ungespeichert';
+  clearTimeout(gelTimer); gelTimer = setTimeout(() => { if (gel === g) gelQueue(g, $('gelText').value); }, 2500);
 });
-// Clears text and key from the page first, then saves what was still open.
-function gelLock() {
-  if (!gel) return;
-  const g = gel, text = $('gelText').value; gel = null; clearTimeout(gelTimer);
-  $('gelText').value = ''; if ($('dlgGelPw').open) $('dlgGelPw').close();
-  if (text !== g.saved) gelQueue(g, text);
-  gelShow();
+// Leaves the section: empties the page and saves what was still open.
+function gelClose() {
+  gelRun++; clearTimeout(gelTimer); if (!gel) return;
+  const g = gel, text = $('gelText').value; gel = null; $('gelText').value = ''; gelQueue(g, text);
 }
-function gelShow() {
-  const open = !!gel, setup = gelMode === 'setup', own = gelWho === cfg.person;
-  $('gelLogin').hidden = open; $('gelEditor').hidden = !open;
-  if (open) return;
-  pressed('gelWho', gelWho);
-  $('gelPw').value = ''; $('gelPw2').value = ''; $('gelErr').textContent = '';
-  $('gelForm').hidden = !(gelMode === 'login' || (setup && own));
-  $('gelPw2F').hidden = !setup; $('gelPw').autocomplete = setup ? 'new-password' : 'current-password';
-  $('gelUser').value = 'geloebnis-' + gelWho.toLowerCase();
-  $('gelGo').textContent = setup ? 'Passwort festlegen' : 'Öffnen';
-  $('gelInfo').textContent = !gelWho ? 'Wer möchte schreiben?'
-    : gelMode === 'load' ? 'Einen Moment …'
-    : gelMode === 'error' ? 'Konnte nicht geladen werden. Internetverbindung prüfen und den Namen noch einmal antippen.'
-    : gelMode === 'login' ? `Nur mit dem Passwort von ${gelWho} zu öffnen.`
-    : own ? 'Lege dein eigenes Passwort fest, mindestens 8 Zeichen. Bitte gut merken: Es kann nicht zurückgesetzt werden, ohne Passwort ist der Text verloren.'
-    : `${gelWho} hat noch kein Gelöbnis angelegt. Das geht nur auf dem Gerät von ${gelWho}.`;
-}
-async function gelOpen(who) {
-  gelWho = who || ''; gelMode = who ? 'load' : ''; gelShow(); if (!who) return;
+async function gelOpen() {
+  gelClose(); const run = gelRun, who = gelOwner();
+  $('gelAsk').hidden = !!who; $('gelEditor').hidden = !who; if (!who) return;
+  $('gelTitle').textContent = `Gelöbnis von ${who}`; $('gelState').textContent = 'Lädt …';
+  $('gelText').readOnly = true; $('gelRetry').hidden = true; $('gelCount').textContent = '';
   await gelChain;
-  const k = GEL[who];
-  try { const d = (await loadFile(k)).data; db[k] = d; store.set('cache_' + k, d); gelMode = d.data ? 'login' : 'setup'; }
-  catch { gelMode = db[k].data ? 'login' : 'error'; }
-  if (gelWho === who && !gel) gelShow();
-}
-function gelStart(g, text) {
-  gel = g; gelMode = 'login'; gelShow();
-  $('gelTitle').textContent = `Gelöbnis von ${g.who}`; $('gelText').value = text; gelStats();
-  $('gelState').textContent = text === g.saved ? 'Gespeichert' : 'Ungespeichert';
+  const k = GEL[who]; let d;
+  try { d = (await loadFile(k)).data; db[k] = d; store.set('cache_' + k, d); }
+  catch { d = db[k]; }
+  if (run !== gelRun) return;
+  if (d.text === undefined && d.salt) { $('gelState').textContent = ''; $('gelCount').textContent = 'Dieses Gelöbnis ist noch mit Passwort geschützt.'; return; }
+  if (d.text === undefined && navigator.onLine === false) { $('gelState').textContent = 'Offline'; $('gelRetry').hidden = false; return; }
+  const g = { who, rev: d.rev || 0, saved: gelRead(d), lastId: d.id }, dr = store.get('geldraft_' + who, null);
+  let text = g.saved;
+  // The draft builds on the loaded version (same rev, or our own save whose answer got lost): it is the newer text.
+  if (dr && dr.text !== undefined) { const t = b64decode(dr.text); if (t !== text) text = dr.rev === g.rev || (dr.id && dr.id === d.id) ? t : gelMerge(text, t); }
+  gel = g; $('gelText').readOnly = false; $('gelText').value = text; gelStats();
+  $('gelState').textContent = g.rev ? 'Gespeichert' : '';
   if (text !== g.saved) gelQueue(g, text);
 }
-$('gelWho').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) gelOpen(b.dataset.v); });
-$('gelForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const who = gelWho, k = GEL[who], pw = $('gelPw').value, setup = gelMode === 'setup';
-  $('gelErr').textContent = '';
-  if (setup && pw.length < 8) { $('gelErr').textContent = 'Bitte mindestens 8 Zeichen.'; return; }
-  if (setup && pw !== $('gelPw2').value) { $('gelErr').textContent = 'Die beiden Passwörter sind verschieden.'; return; }
-  if (!pw) { $('gelPw').focus(); return; }
-  $('gelGo').disabled = true;
-  try {
-    if (setup) {
-      const salt = gelSalt(), key = await gelKey(pw, salt, GEL_ITER), box = await gelEnc(key, '');
-      // Never replaces an existing vow.
-      const ok = await commit(k, (d) => { if (d.data) return false; Object.assign(d, { person: who, rev: 1, salt, iter: GEL_ITER, ...box }); return true; }, 'Gelöbnis angelegt');
-      if (!ok) { gelMode = 'login'; gelShow(); $('gelErr').textContent = 'Es gibt schon ein Passwort. Bitte damit öffnen.'; return; }
-      if (view === 'geloebnis' && gelWho === who) gelStart({ who, key, salt, iter: GEL_ITER, rev: 1, saved: '', lastIv: box.iv }, '');
-      return;
-    }
-    const d = db[k], key = await gelKey(pw, d.salt, d.iter || GEL_ITER);
-    let saved; try { saved = await gelDec(key, d); } catch { throw new Error('Das Passwort stimmt nicht.'); }
-    let text = saved; const dr = store.get('geldraft_' + who, null);
-    if (dr && dr.salt === d.salt && dr.iv !== d.iv) {
-      const t = await gelDec(key, dr).catch(() => null);
-      if (t !== null && t !== saved) text = dr.rev === d.rev ? t : gelMerge(saved, t);
-    }
-    if (view === 'geloebnis' && gelWho === who) gelStart({ who, key, salt: d.salt, iter: d.iter || GEL_ITER, rev: d.rev, saved, lastIv: d.iv }, text);
-  } catch (err) { $('gelErr').textContent = err.message; }
-  finally { $('gelGo').disabled = false; }
-});
-$('gelLockBtn').onclick = () => { const w = gel?.who; gelLock(); gelOpen(w); };
-$('gelPwBtn').onclick = () => { $('gelNew').value = ''; $('gelNew2').value = ''; $('gelNewErr').textContent = ''; $('gelUser2').value = 'geloebnis-' + gel.who.toLowerCase(); $('dlgGelPw').showModal(); };
-$('gelPwForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const g = gel, pw = $('gelNew').value; if (!g) return;
-  if (pw.length < 8) { $('gelNewErr').textContent = 'Bitte mindestens 8 Zeichen.'; return; }
-  if (pw !== $('gelNew2').value) { $('gelNewErr').textContent = 'Die beiden Passwörter sind verschieden.'; return; }
-  $('gelPwGo').disabled = true;
-  try {
-    clearTimeout(gelTimer); await gelChain;
-    const salt = gelSalt(), text = $('gelText').value, n = { ...g, salt, iter: GEL_ITER, key: await gelKey(pw, salt, GEL_ITER), saved: null };
-    const run = gelChain.then(() => gelSave(n, text)); gelChain = run.catch(() => {}); await run;
-    if (gel === g) { gel = n; $('gelState').textContent = 'Gespeichert'; $('dlgGelPw').close(); }
-    toast('Neues Passwort gilt ab jetzt', 2200);
-  } catch (err) { $('gelNewErr').textContent = err.message + ' Es gilt weiter das alte Passwort.'; if (gel === g) gelDraft(g.who, null); }
-  finally { $('gelPwGo').disabled = false; }
-});
-// In the background: save at once, lock after a minute.
+$('gelRetry').onclick = () => gelOpen();
+$('gelAsk').addEventListener('click', async (e) => { const b = e.target.closest('[data-v]'); if (!b) return; await setPerson(b.dataset.v).catch((err) => toast(err.message, 3500)); });
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') { gelHiddenAt = Date.now(); if (gel && $('gelText').value !== gel.saved) gelQueue(gel, $('gelText').value); }
-  else if (gel && Date.now() - gelHiddenAt > 60000) { const w = gel.who; gelLock(); gelOpen(w); }
+  if (!gel) return;
+  const same = $('gelText').value === gel.saved;
+  if (document.visibilityState === 'hidden') { if (!same) gelQueue(gel, $('gelText').value); }
+  else if (same) gelOpen(); // pick up changes from the other device
 });
 
 // ---------- sheets ----------
@@ -2617,7 +2520,7 @@ let view = 'home';
 const FAB_FOR = { todos: () => openTodo(null), guests: () => openGuest(null), budget: () => openPosten(null), ablauf: () => openPunkt(null), seating: () => $('dlgAdd').showModal(), wissen: () => openWissen(null) };
 function showView(v) {
   if (!TITLES[v]) v = 'home';
-  if (v !== 'geloebnis') gelLock();
+  if (v !== 'geloebnis') gelClose();
   view = v; store.set('view', v);
   document.querySelectorAll('.tab').forEach((t) => { t.setAttribute('aria-selected', String(t.dataset.view === v)); t.classList.toggle('sub-on', PARENT[v] === t.dataset.view); });
   for (const k of Object.keys(TITLES)) $('view-' + k).hidden = k !== v;
@@ -2628,7 +2531,7 @@ function showView(v) {
   if (v === 'chat') renderChat();
   if (v === 'seating') renderHall();
   if (v === 'rsvp') loadInbox();
-  if (v === 'geloebnis' && !gel) gelOpen(gelWho || cfg.person);
+  if (v === 'geloebnis' && !gel) gelOpen();
 }
 $('fab').onclick = () => FAB_FOR[view] && FAB_FOR[view]();
 document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { if (t.dataset.view === view) window.scrollTo({ top: 0, behavior: 'smooth' }); else showView(t.dataset.view); }));
