@@ -543,7 +543,7 @@ ol.steps li { margin-bottom: 8px; }
         <span class="bar ok"><i id="tSeatBar" style="width:0"></i></span>
       </button>
     </div>
-    <button class="card gelcard" data-go="geloebnis" style="border:0"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C12 4 7 9 5.5 17.5L4 20.5"/><path d="M20 4c.5 7-4 12-12 12.5"/><path d="M9 12.5h5"/></svg></span><span><b>Gelöbnisse</b><small>Jeder schreibt seins, der andere sieht es nicht</small></span></button>
+    <button class="card gelcard" data-go="geloebnis" style="border:0"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C12 4 7 9 5.5 17.5L4 20.5"/><path d="M20 4c.5 7-4 12-12 12.5"/><path d="M9 12.5h5"/></svg></span><span><b>Gelöbnisse</b><small>Hier siehst du nur dein eigenes</small></span></button>
     <div class="section-title"><h2>Als Nächstes</h2><button data-go="todos">Alle</button></div>
     <div class="card duelist" id="dueList"></div>
   </section>
@@ -597,7 +597,6 @@ ol.steps li { margin-bottom: 8px; }
 
   <!-- Day schedule -->
   <section class="view" id="view-ablauf" hidden>
-    <div class="subnav"><button data-go="ablauf" aria-current="page">Ablauf</button><button data-go="geloebnis">Gelöbnisse</button></div>
     <div class="seg" id="ablaufTag">
       <button data-v="hochzeit" aria-pressed="true">Hochzeit</button>
       <button data-v="standesamt" aria-pressed="false">Standesamt</button>
@@ -639,7 +638,6 @@ ol.steps li { margin-bottom: 8px; }
 
   <!-- Vows -->
   <section class="view" id="view-geloebnis" hidden>
-    <div class="subnav"><button data-go="ablauf">Ablauf</button><button data-go="geloebnis" aria-current="page">Gelöbnisse</button></div>
     <div class="card gelbox" id="gelAsk" hidden>
       <h2>Wem gehört dieses Gerät?</h2>
       <div class="optrow"><button type="button" data-v="Robin">Robin</button><button type="button" data-v="Corinna">Corinna</button></div>
@@ -723,8 +721,6 @@ ol.steps li { margin-bottom: 8px; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Aufgaben<span class="badge" id="todoBadge" hidden></span></button>
     <button class="tab" role="tab" data-view="ablauf" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ablauf</button>
-    <button class="tab rail" role="tab" data-view="geloebnis" aria-selected="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C12 4 7 9 5.5 17.5L4 20.5"/><path d="M20 4c.5 7-4 12-12 12.5"/><path d="M9 12.5h5"/></svg>Gelöbnisse</button>
     <button class="tab" role="tab" data-view="guests" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Gäste</button>
     <button class="tab rail" role="tab" data-view="rsvp" aria-selected="false">
@@ -1014,7 +1010,7 @@ const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
 const FALLBACK_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 const TITLES = { home: 'Übersicht', todos: 'Aufgaben', ablauf: 'Ablauf', geloebnis: 'Gelöbnisse', guests: 'Gäste', rsvp: 'RSVP', seating: 'Sitzplan', budget: 'Budget', chat: 'Chat', wissen: 'Wissen' };
 // On the phone Ablauf and Sitzplan live inside the Aufgaben and Gäste tabs.
-const PARENT = { geloebnis: 'ablauf', rsvp: 'guests', seating: 'guests', wissen: 'chat' };
+const PARENT = { geloebnis: 'home', rsvp: 'guests', seating: 'guests', wissen: 'chat' };
 const $ = (id) => document.getElementById(id);
 
 // ---------- local settings ----------
@@ -2522,7 +2518,7 @@ function showView(v) {
   if (!TITLES[v]) v = 'home';
   if (v !== 'geloebnis') gelClose();
   view = v; store.set('view', v);
-  document.querySelectorAll('.tab').forEach((t) => { t.setAttribute('aria-selected', String(t.dataset.view === v)); t.classList.toggle('sub-on', PARENT[v] === t.dataset.view); });
+  document.querySelectorAll('.tab').forEach((t) => { t.setAttribute('aria-selected', String(t.dataset.view === v || (PARENT[v] === 'home' && t.dataset.view === 'home'))); t.classList.toggle('sub-on', PARENT[v] === t.dataset.view); });
   for (const k of Object.keys(TITLES)) $('view-' + k).hidden = k !== v;
   $('pageTitle').textContent = TITLES[v];
   $('fab').hidden = !FAB_FOR[v];
